@@ -1,0 +1,251 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Quizora{% endblock %}
+
+{% block content %}
+
+<section class="dashboard">
+
+    <nav class="dashboard-navbar">
+        <div class="logo">
+            Quiz<span>ora.</span>
+        </div>
+
+        <div class="dashboard-nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="#categories">Categories</a>
+            <a href="#history">History</a>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-content">
+
+        
+<div class="dashboard-welcome">
+
+    <div class="welcome-text">
+        <p class="welcome-label">YOUR LEARNING SPACE ✨</p>
+
+        <h1>
+            Welcome back,
+            {{ session.get("username") }}!
+        </h1>
+
+        <p>
+            Ready to challenge yourself and learn something new today?
+        </p>
+
+        <a href="#categories" class="start-btn">
+            Explore Quizzes →
+        </a>
+    </div>
+
+    <div class="welcome-mascot">
+        <div class="mascot-sparkle sparkle-one">✦</div>
+        <div class="mascot-sparkle sparkle-two">✧</div>
+
+        <div class="mascot-character">
+            <div class="mascot-star">★</div>
+            <div class="mascot-eyes">
+                <span></span>
+                <span></span>
+            </div>
+            <div class="mascot-cheeks">
+                <span></span>
+                <span></span>
+            </div>
+            <div class="mascot-mouth"></div>
+        </div>
+
+        <div class="mascot-shadow"></div>
+        <p class="mascot-name">Hi, I'm Pipi! ♡</p>
+        <span class="mascot-caption">Your little learning buddy</span>
+    </div>
+
+</div>
+
+
+        <!-- STATISTICS -->
+        <div class="dashboard-stats">
+
+            <div class="stat-card">
+                <h3>{{ completed }}</h3>
+                <p>Quizzes Completed</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>{{ total_score }}</h3>
+                <p>Total Score</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>{{ average_score }}</h3>
+                <p>Average Score</p>
+            </div>
+
+        </div>
+
+        <!-- ACHIEVEMENTS SECTION -->
+        <section class="achievements-section">
+
+            <div class="achievements-heading">
+                <div>
+                    <h2>My Achievements 🏆</h2>
+                    <p>Celebrate every little progress you make!</p>
+                </div>
+            </div>
+
+            <div class="achievement-grid">
+
+                {% for badge in achievements %}
+
+                <div class="achievement-card {% if badge.unlocked %}unlocked{% else %}locked{% endif %}">
+
+                    <div class="achievement-icon">
+                        {{ badge.icon }}
+                    </div>
+
+                    
+<div class="achievement-info">
+    <h3>{{ badge.name }}</h3>
+    <p>{{ badge.description }}</p>
+
+    {% if badge.unlocked %}
+        <span class="achievement-status">
+            ✓ Unlocked
+        </span>
+    {% else %}
+        <span class="achievement-status locked-text">
+            🔒 Locked
+        </span>
+    {% endif %}
+
+    <div class="achievement-progress">
+        <div class="achievement-progress-fill"
+             style="width: {{ (badge.progress / badge.target * 100) if badge.target else 0 }}%;">
+        </div>
+    </div>
+
+    <small>
+        {{ badge.progress }} / {{ badge.target }}
+        {% if badge.unlocked %} · 100%{% else %}
+            · {{ ((badge.progress / badge.target * 100) | round(0) | int) if badge.target else 0 }}%
+        {% endif %}
+         </small>
+            </div>
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <!-- CATEGORIES -->
+        <section id="categories" class="dashboard-categories">
+
+            <h2>Explore Categories</h2>
+            <p>Choose a category and start your challenge!</p>
+
+            <div class="category-grid">
+
+                <a href="/quiz/general" class="dashboard-category-card">
+                    <span>🌍</span>
+                    <h3>General Knowledge</h3>
+                    <p>Test your knowledge about the world.</p>
+                </a>
+
+                <a href="/quiz/science" class="dashboard-category-card">
+                    <span>🔬</span>
+                    <h3>Science</h3>
+                    <p>Discover the world of science.</p>
+                </a>
+
+                <a href="/quiz/technology" class="dashboard-category-card">
+                    <span>💻</span>
+                    <h3>Technology</h3>
+                    <p>Explore technology and innovation.</p>
+                </a>
+
+                <a href="/quiz/mathematics" class="dashboard-category-card">
+                    <span>🧮</span>
+                    <h3>Mathematics</h3>
+                    <p>Challenge your logical thinking.</p>
+                </a>
+
+            </div>
+
+        </section>
+
+        
+<!-- RECENT ACTIVITY -->
+<section id="history" class="dashboard-history">
+
+    <div class="history-header">
+        <div>
+            <h2>Recent Activity</h2>
+            <p>Your latest quiz attempts ✨</p>
+        </div>
+    </div>
+
+    {% if recent_activity %}
+
+        <div class="activity-list">
+
+            {% for activity in recent_activity %}
+
+                <div class="activity-card">
+
+                    <div class="activity-icon">
+                        {% if activity.category == "general" %}
+                            🌍
+                        {% elif activity.category == "science" %}
+                            🔬
+                        {% elif activity.category == "technology" %}
+                            💻
+                        {% elif activity.category == "mathematics" %}
+                            📐
+                        {% endif %}
+                    </div>
+
+                    <div class="activity-info">
+                        <h3>{{ activity.category|title }}</h3>
+
+                        <p>
+                            {{ activity.level|title }} Level
+                            ·
+                            {{ activity.correct_answers }}/{{ activity.total_questions }} Correct
+                        </p>
+
+                        <span>{{ activity.formatted_date or activity.created_at }}</span>
+                    </div>
+
+                    <div class="activity-score">
+                        <strong>{{ activity.score }}</strong>
+                        <span>Score</span>
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-activity">
+            <span>📝</span>
+            <h3>No quiz activity yet</h3>
+            <p>Complete your first quiz and it will appear here!</p>
+        </div>
+
+    {% endif %}
+
+</section>
+    </div>
+
+</section>
+
+{% endblock %}

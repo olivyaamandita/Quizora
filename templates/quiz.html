@@ -1,0 +1,106 @@
+
+{% extends "base.html" %}
+
+{% block title %}Play Quiz | Quizora{% endblock %}
+
+{% block content %}
+
+<section class="quiz-page">
+
+    <div class="quiz-header">
+        <a href="/dashboard" class="quiz-logo">
+            Quiz<span>ora.</span>
+        </a>
+
+        <div class="quiz-progress">
+            <span>Question 1 of {{ questions|length }}</span>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 10%;"></div>
+            </div>
+        </div>
+
+        <div class="quiz-timer">
+            <span id ="timer">10:00</span>
+        </div>
+    </div>
+
+    <div class="quiz-container">
+
+        <div class="quiz-language">
+            <button type="button" id="language-id" class="active">
+                🇮🇩 Indonesia
+            </button>
+
+            <button type="button" id="language-en">
+                🇬🇧 English
+            </button>
+        </div>
+
+        <div class="quiz-question-heading">
+    <div class="quiz-question-info">
+        <p class="quiz-category">
+            {{ category.replace("_", " ").upper() }}
+        </p>
+
+        <span class="quiz-mini-caption">Let's do our best! ✨</span>
+    </div>
+
+    <div class="quiz-mascot">
+        <div class="quiz-mascot-sparkle">✦</div>
+
+        <div class="quiz-mascot-character">
+            <div class="quiz-mascot-star">★</div>
+            <div class="quiz-mascot-eyes">
+                <span></span>
+                <span></span>
+            </div>
+            <div class="quiz-mascot-cheeks">
+                <span></span>
+                <span></span>
+            </div>
+            <div class="quiz-mascot-mouth"></div>
+        </div>
+
+        <span class="quiz-mascot-message">You got this!</span>
+    </div>
+</div>
+
+<h1 class="quiz-question"></h1>
+
+        <div class="quiz-options"></div>
+
+        <div class="quiz-navigation">
+
+            <button
+                class="previous-question-btn"
+                type="button"
+                onclick="previousQuestion()"
+                disabled
+            >
+                ← Previous
+            </button>
+
+            <button
+                class="next-question-btn"
+                type="button"
+                onclick="nextQuestion()"
+            >
+                Next Question →
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+<script>
+    const questions = {{ questions | tojson }};
+    const quizId = {{ quiz_id | tojson }};
+    const savedAnswers = {{ saved_answers | tojson }};
+    const remainingSeconds = {{ remaining_seconds | tojson }};
+</script>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+{% endblock %}

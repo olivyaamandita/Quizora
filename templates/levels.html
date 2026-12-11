@@ -1,0 +1,59 @@
+
+{% extends "base.html" %}
+
+{% block title %}Choose Level | Quizora{% endblock %}
+
+{% block content %}
+
+<section class="levels-page">
+
+    <div class="levels-header">
+        <a href="/dashboard" class="quiz-logo">
+            Quiz<span>ora.</span>
+        </a>
+        <a href="/dashboard" class="back-dashboard">← Dashboard</a>
+    </div>
+
+    <div class="levels-container">
+
+        <p class="levels-label">CHOOSE YOUR CHALLENGE</p>
+
+        <h1>Select Your Level</h1>
+
+        <p class="levels-subtitle">
+            Choose your difficulty and start challenging yourself!
+        </p>
+
+        <div class="level-grid">
+
+            <a href="/quiz/{{ category }}/easy" class="level-card easy">
+                <span class="level-icon">🌱</span>
+                <h2>Easy</h2>
+                <p>Start with basic questions and warm up your knowledge.</p>
+                <span class="level-info">10 Questions</span>
+                <span class="level-button">Start Level →</span>
+            </a>
+
+           <a href="/quiz/{{ category }}/medium" class="level-card medium">
+                <span class="level-icon">⚡</span>
+                <h2>Medium</h2>
+                <p>Test your understanding with more challenging questions.</p>
+                <span class="level-info">10 Questions</span>
+                <span class="level-button">Start Level →</span>
+            </a>
+
+            <a href="/quiz/{{ category }}/hard" class="level-card hard">
+                <span class="level-icon">🔥</span>
+                <h2>Hard</h2>
+                <p>Push your knowledge and take on the toughest challenge.</p>
+                <span class="level-info">10 Questions</span>
+                <span class="level-button">Start Level →</span>
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

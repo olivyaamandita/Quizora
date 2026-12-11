@@ -1,0 +1,307 @@
+
+{% extends "base.html" %}
+
+{% block title %}Quiz Result | Quizora{% endblock %}
+
+{% block content %}
+
+<section class="result-page">
+    <div class="result-container">
+
+        <div class="result-header">
+    <span class="result-badge">✦ QUIZ COMPLETED ✦</span>
+    <h1>Amazing Work! 🎉</h1>
+    <p>You've completed your quiz. Here's how you did!</p>
+</div>
+
+<!-- PIPI CELEBRATION -->
+<div class="result-mascot-area">
+    <div class="result-decoration decoration-left">✦</div>
+    <div class="result-decoration decoration-right">✧</div>
+
+    <div class="result-mascot">
+        <div class="result-mascot-star">★</div>
+        <div class="result-mascot-eyes">
+            <span></span>
+            <span></span>
+        </div>
+        <div class="result-mascot-cheeks">
+            <span></span>
+            <span></span>
+        </div>
+        <div class="result-mascot-mouth"></div>
+    </div>
+
+    <div class="result-speech">
+        Yay! You did it! ♡
+    </div>
+</div>
+
+        <!-- SCORE -->
+        <div class="score-circle" id="score-circle"
+             style="--score: 0%;">
+            <div class="score-content">
+                <h2 id="animated-score" data-score="{{ score }}">0</h2>
+                <span>YOUR SCORE</span>
+            </div>
+        </div>
+
+        <!-- RESULT STATS -->
+        <div class="result-stats">
+            <div class="stat-card correct-card">
+                <span class="stat-icon">✓</span>
+                <h3>{{ correct }}</h3>
+                <p>Correct</p>
+            </div>
+
+            <div class="stat-card wrong-card">
+                <span class="stat-icon">✕</span>
+                <h3>{{ wrong }}</h3>
+                <p>Wrong</p>
+            </div>
+
+            <div class="stat-card total-card">
+                <span class="stat-icon">✦</span>
+                <h3>{{ total }}</h3>
+                <p>Total</p>
+            </div>
+        </div>
+
+        <!-- RESULT MESSAGE -->
+        <div class="result-message">
+            {% if score >= 80 %}
+                <h3>Excellent! 🌟</h3>
+                <p>You're doing amazing. Keep up the great work!</p>
+            {% elif score >= 60 %}
+                <h3>Good Job! 💗</h3>
+                <p>You're making progress. Keep practicing!</p>
+            {% else %}
+                <h3>Keep Going! 🌱</h3>
+                <p>Every attempt is a chance to learn something new.</p>
+            {% endif %}
+        </div>
+
+        <!-- REVIEW ANSWERS -->
+        <div class="review-section" id="review-section" hidden>
+
+            <h2>Review Your Answers ✨</h2>
+            <p>Let's see how you did on each question!</p>
+
+            <!-- LANGUAGE BUTTONS -->
+            <div class="review-language">
+                <button type="button"
+                        class="active"
+                        id="review-language-id"
+                        onclick="changeReviewLanguage('id')">
+                    🇮🇩 Indonesia
+                </button>
+
+                <button type="button"
+                        id="review-language-en"
+                        onclick="changeReviewLanguage('en')">
+                    🇬🇧 English
+                </button>
+            </div>
+
+            {% for item in review_data %}
+
+            <div class="review-card">
+
+                <div class="review-card-header">
+                    <h3>
+                        <span class="review-id">Pertanyaan {{ item.number }}</span>
+                        <span class="review-en" hidden>Question {{ item.number }}</span>
+                    </h3>
+
+                    {% if item.is_correct %}
+                        <span class="review-correct">
+                            <span class="review-id">✓ Benar</span>
+                            <span class="review-en" hidden>✓ Correct</span>
+                        </span>
+                    {% else %}
+                        <span class="review-incorrect">
+                            <span class="review-id">✕ Salah</span>
+                            <span class="review-en" hidden>✕ Incorrect</span>
+                        </span>
+                    {% endif %}
+                </div>
+
+                <!-- QUESTION -->
+                <p class="review-question">
+                    <span class="review-id">{{ item.question.id }}</span>
+                    <span class="review-en" hidden>{{ item.question.en }}</span>
+                </p>
+
+                <div class="review-answers">
+
+                    {% if item.user_answer is not none %}
+
+                        {% if item.is_correct %}
+
+                            <div class="answer-box answer-correct">
+                                <span>
+                                    <span class="review-id">✓ Jawaban Kamu</span>
+                                    <span class="review-en" hidden>✓ Your Answer</span>
+                                </span>
+                                <p>
+                                    <span class="review-id">{{ item.options.id[item.user_answer] }}</span>
+                                    <span class="review-en" hidden>{{ item.options.en[item.user_answer] }}</span>
+                                </p>
+                            </div>
+
+                        {% else %}
+
+                            <div class="answer-box answer-incorrect">
+                                <span>
+                                    <span class="review-id">✕ Jawaban Kamu</span>
+                                    <span class="review-en" hidden>✕ Your Answer</span>
+                                </span>
+                                <p>
+                                    <span class="review-id">{{ item.options.id[item.user_answer] }}</span>
+                                    <span class="review-en" hidden>{{ item.options.en[item.user_answer] }}</span>
+                                </p>
+                            </div>
+
+                            <div class="answer-box answer-correct">
+                                <span>
+                                    <span class="review-id">✓ Jawaban Benar</span>
+                                    <span class="review-en" hidden>✓ Correct Answer</span>
+                                </span>
+                                <p>
+                                    <span class="review-id">{{ item.options.id[item.correct_answer] }}</span>
+                                    <span class="review-en" hidden>{{ item.options.en[item.correct_answer] }}</span>
+                                </p>
+                            </div>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <div class="answer-box answer-unanswered">
+                            <span>
+                                <span class="review-id">○ Jawaban Kamu</span>
+                                <span class="review-en" hidden>○ Your Answer</span>
+                            </span>
+                            <p>
+                                <span class="review-id">Belum dijawab</span>
+                                <span class="review-en" hidden>Not Answered</span>
+                            </p>
+                        </div>
+
+                        <div class="answer-box answer-correct">
+                            <span>
+                                <span class="review-id">✓ Jawaban Benar</span>
+                                <span class="review-en" hidden>✓ Correct Answer</span>
+                            </span>
+                            <p>
+                                <span class="review-id">{{ item.options.id[item.correct_answer] }}</span>
+                                <span class="review-en" hidden>{{ item.options.en[item.correct_answer] }}</span>
+                            </p>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- RESULT BUTTONS -->
+        <div class="result-buttons">
+
+            <button type="button"
+                    class="review-btn"
+                    onclick="toggleReview()">
+                Review Answers ↓
+            </button>
+
+            <a href="/dashboard" class="dashboard-btn">
+                Back to Dashboard
+            </a>
+
+            <a href="/quiz/{{ category }}" class="retry-btn">
+                Play Again ↗
+            </a>
+
+        </div>
+
+        <p class="result-footer">
+            Quizora · Learn, Play, Grow!
+        </p>
+
+    </div>
+</section>
+
+<!-- SCORE ANIMATION -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const scoreElement = document.getElementById("animated-score");
+
+    if (!scoreElement) return;
+
+    const targetScore = Number(scoreElement.dataset.score);
+    const duration = 1500;
+    const startTime = performance.now();
+
+    function animateScore(currentTime) {
+        const progress = Math.min(
+            (currentTime - startTime) / duration,
+            1
+        );
+
+        scoreElement.textContent = Math.floor(progress * targetScore);
+
+        document.getElementById("score-circle").style.setProperty(
+            "--score",
+            (progress * targetScore) + "%"
+        );
+
+        if (progress < 1) {
+            requestAnimationFrame(animateScore);
+        }
+    }
+
+    requestAnimationFrame(animateScore);
+});
+
+// SHOW / HIDE REVIEW
+function toggleReview() {
+    const reviewSection = document.getElementById("review-section");
+    const reviewButton = document.querySelector(".review-btn");
+
+    reviewSection.hidden = !reviewSection.hidden;
+
+    reviewButton.textContent = reviewSection.hidden
+        ? "Review Answers ↓"
+        : "Hide Review ↑";
+
+    if (!reviewSection.hidden) {
+        reviewSection.scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+}
+
+// CHANGE REVIEW LANGUAGE
+function changeReviewLanguage(language) {
+    document.querySelectorAll(".review-id").forEach(element => {
+        element.hidden = (language !== "id");
+    });
+
+    document.querySelectorAll(".review-en").forEach(element => {
+        element.hidden = (language !== "en");
+    });
+
+    document.getElementById("review-language-id").classList.toggle(
+        "active", language === "id"
+    );
+
+    document.getElementById("review-language-en").classList.toggle(
+        "active", language === "en"
+    );
+}
+</script>
+
+{% endblock %}

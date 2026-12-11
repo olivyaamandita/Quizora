@@ -1,0 +1,131 @@
+
+{% extends "base.html" %}
+
+{% block title %}Home | Quizora{% endblock %}
+
+{% block content %}
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="logo">
+        Quiz<span>ora.</span>
+    </div>
+
+    <div class="nav-menu">
+        <a href="/">Home</a>
+        <a href="#categories">Categories</a>
+        <a href="#about">About</a>
+    </div>
+
+    <div class="nav-auth">
+        {% if session.get("user_id") %}
+            <span class="welcome-user">
+                Hi, {{ session.get("username") }}!
+            </span>
+            <a href="/logout" class="login-btn">Logout</a>
+        {% else %}
+            <a href="/login" class="login-btn">Login</a>
+            <a href="/register" class="login-btn">Register</a>
+        {% endif %}
+    </div>
+</nav>
+
+<!-- HERO SECTION -->
+<div class="hero">
+    <h1>Welcome to <span>Quizora!</span></h1>
+    <p>Play, Learn & Challenge Yourself!</p>
+
+    <button onclick="startQuiz()">Start Quiz</button>
+</div>
+
+<!-- CATEGORIES SECTION -->
+<section class="categories" id="categories">
+
+    <div class="section-title">
+        <h2>Explore Categories</h2>
+        <p>Choose your favorite topic and test your knowledge!</p>
+    </div>
+
+    <div class="category-container">
+
+        <div class="category-card">
+            <h3>🌎 General Knowledge</h3>
+            <p>Test how much you know about the world.</p>
+        </div>
+
+        <div class="category-card">
+            <h3>🧬 Science</h3>
+            <p>Explore the world of science and discovery.</p>
+        </div>
+
+        <div class="category-card">
+            <h3>💻 Technology</h3>
+            <p>Challenge yourself with technology questions.</p>
+        </div>
+
+        <div class="category-card">
+            <h3>📐 Mathematics</h3>
+            <p>Sharpen your logic and calculation skills.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ABOUT SECTION -->
+<section class="about" id="about">
+
+    <div class="about-content">
+        <h2>About <span>Quizora</span></h2>
+
+        <p>
+            Quizora is a fun and interactive quiz platform
+            designed to make learning more exciting.
+            Explore different topics, challenge your knowledge,
+            and discover something new with every quiz!
+        </p>
+
+        <div class="about-features">
+            <div class="feature">
+                <h3>📚 Learn</h3>
+                <p>Discover new knowledge.</p>
+            </div>
+
+            <div class="feature">
+                <h3>🎯 Challenge</h3>
+                <p>Test your skills and knowledge.</p>
+            </div>
+
+            <div class="feature">
+                <h3>🏆 Improve</h3>
+                <p>Learn from every quiz you take.</p>
+            </div>
+        </div>
+    </div>
+
+</section>
+<!-- FOOTER SECTION -->
+<footer class="footer">
+
+    <div class="footer-content">
+
+        <div class="footer-brand">
+            <h2>Quiz<span>ora.</span></h2>
+            <p>Play, Learn & Challenge Yourself!</p>
+        </div>
+
+        <div class="footer-links">
+            <h3>Quick Links</h3>
+            <a href="/">Home</a>
+            <a href="#categories">Categories</a>
+            <a href="#about">About</a>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <p>© 2026 Quizora. All rights reserved.</p>
+    </div>
+
+</footer>
+{% endblock %}
