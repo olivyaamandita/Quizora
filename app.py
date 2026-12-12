@@ -1,3 +1,5 @@
+import os
+from dotenv import load_dotenv
 from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify
 import time
 import random
@@ -7,9 +9,10 @@ from question import QUESTION_BANK
 from database import init_db, get_db_connection
 from werkzeug.security import generate_password_hash, check_password_hash
 
-app = Flask(__name__)
-app.secret_key = "quizora_secret_key_2026"
+load_dotenv()
 
+app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY")
 init_db()
 
 # HOME PAGE
@@ -37,7 +40,7 @@ def dashboard():
             COUNT(DISTINCT category) AS categories_tried,
             COALESCE(MAX(score), 0) AS best_score
         FROM quiz_attempts
-        WHERE user_id = ?
+        WHERE user_id = %s
     """, (session["user_id"],)).fetchone()
 
     # RECENT ACTIVITY
@@ -48,9 +51,9 @@ def dashboard():
             score,
             correct_answers,
             total_questions,
-            strftime('%d %b %Y, %H:%M', created_at) AS formatted_date
+            TO_CHAR(created_at, 'DD Mon YYYY, HH24:MI') AS formatted_date
         FROM quiz_attempts
-        WHERE user_id = ?
+        WHERE user_id = %s
         ORDER BY created_at DESC
         LIMIT 5
     """, (session["user_id"],)).fetchall()
@@ -134,7 +137,7 @@ def play_quiz(category, level):
     # Cari sesi quiz yang masih berlangsung
     existing_session = conn.execute("""
         SELECT * FROM quiz_sessions
-        WHERE user_id = ? AND category = ? AND level = ?
+        WHERE user_id = %s AND category = %s AND level = %s
         ORDER BY created_at DESC
         LIMIT 1
     """, (session["user_id"], category, level)).fetchone()
@@ -167,8 +170,8 @@ def play_quiz(category, level):
 
                 conn.execute("""
                     UPDATE quiz_sessions
-                    SET questions_json = ?
-                    WHERE id = ?
+                    SET questions_json = %s
+                    WHERE id = %s
                 """, (json.dumps(quiz_data), quiz_id))
 
                 conn.commit()
@@ -194,7 +197,7 @@ def play_quiz(category, level):
             # Hapus hanya sesi lama yang formatnya tidak kompatibel
             conn.execute("""
                 DELETE FROM quiz_sessions
-                WHERE id = ? AND user_id = ?
+                WHERE id = %s AND user_id = %s
             """, (quiz_id, session["user_id"]))
 
             conn.commit()
@@ -236,7 +239,7 @@ def play_quiz(category, level):
             id, user_id, category, level,
             questions_json, answers_json
         )
-        VALUES (?, ?, ?, ?, ?, ?)
+        VALUES (%s, %s, %s, %s, %s, %s)
     """, (
         quiz_id,
         session["user_id"],
@@ -284,7 +287,7 @@ def save_answer(quiz_id):
 
     quiz_session = conn.execute("""
         SELECT * FROM quiz_sessions
-        WHERE id = ? AND user_id = ?
+        WHERE id = %s AND user_id = %s
     """, (quiz_id, session["user_id"])).fetchone()
 
     if not quiz_session:
@@ -307,8 +310,8 @@ def save_answer(quiz_id):
 
     conn.execute("""
         UPDATE quiz_sessions
-        SET answers_json = ?
-        WHERE id = ? AND user_id = ?
+        SET answers_json = %s
+        WHERE id = %s AND user_id = %s
     """, (json.dumps(answers), quiz_id, session["user_id"]))
 
     conn.commit()
@@ -330,7 +333,7 @@ def finish_quiz(quiz_id):
 
     quiz_session = conn.execute("""
         SELECT * FROM quiz_sessions
-        WHERE id = ? AND user_id = ?
+        WHERE id = %s AND user_id = %s
     """, (quiz_id, session["user_id"])).fetchone()
 
     if not quiz_session:
@@ -382,7 +385,7 @@ def finish_quiz(quiz_id):
             user_id, category, level,
             score, correct_answers, total_questions
         )
-        VALUES (?, ?, ?, ?, ?, ?)
+        VALUES (%s, %s, %s, %s, %s, %s)
     """, (
         session["user_id"],
         category,
@@ -395,7 +398,7 @@ def finish_quiz(quiz_id):
     # Hapus sesi quiz yang sudah selesai
     conn.execute("""
         DELETE FROM quiz_sessions
-        WHERE id = ? AND user_id = ?
+        WHERE id = %s AND user_id = %s
     """, (quiz_id, session["user_id"]))
 
     conn.commit()
@@ -411,83 +414,7 @@ def finish_quiz(quiz_id):
         level=level,
         review_data=review_data
     )
-    if "user_id" not in session:
-        return jsonify({
-            "success": False,
-            "message": "Please login first."
-        }), 401
-
-    conn = get_db_connection()
-
-    quiz_session = conn.execute("""
-        SELECT * FROM quiz_sessions
-        WHERE id = ? AND user_id = ?
-    """, (quiz_id, session["user_id"])).fetchone()
-
-    if not quiz_session:
-        conn.close()
-        return jsonify({
-            "success": False,
-            "message": "Quiz session not found."
-        }), 404
-
-    quiz_data = json.loads(quiz_session["questions_json"])
-    answers = json.loads(quiz_session["answers_json"])
-
-    answer_key = quiz_data["answer_key"]
-    total_questions = len(answer_key)
-
     
-    correct_answers = 0
-
-    for index, correct_answer in enumerate(answer_key):
-        user_answer = answers.get(str(index))
-
-        if user_answer is not None and user_answer == correct_answer:
-            correct_answers += 1
-
-    wrong_answers = total_questions - correct_answers
-    score = round((correct_answers / total_questions) * 100)
-
-    category = quiz_session["category"]
-    level = quiz_session["level"]
-
-    # Simpan hasil quiz
-    conn.execute("""
-        INSERT INTO quiz_attempts (
-            user_id, category, level,
-            score, correct_answers, total_questions
-        )
-        VALUES (?, ?, ?, ?, ?, ?)
-    """, (
-        session["user_id"],
-        category,
-        level,
-        score,
-        correct_answers,
-        total_questions
-    ))
-
-    # Hapus sesi quiz yang sudah selesai
-    conn.execute("""
-        DELETE FROM quiz_sessions
-        WHERE id = ? AND user_id = ?
-    """, (quiz_id, session["user_id"]))
-
-    conn.commit()
-    conn.close()
-
-    return render_template(
-        "result.html",
-        score=score,
-        correct=correct_answers,
-        wrong=wrong_answers,
-        total=total_questions,
-        category=category,
-        level=level
-    )
-
-
 # REGISTER PAGE
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -507,7 +434,7 @@ def register():
         try:
             conn.execute("""
                 INSERT INTO users (full_name, email, username, password)
-                VALUES (?, ?, ?, ?)
+                VALUES (%s, %s, %s, %s)
             """, (full_name, email, username, hashed_password))
 
             conn.commit()
@@ -536,7 +463,7 @@ def login():
 
         user = conn.execute("""
             SELECT * FROM users
-            WHERE email = ? OR username = ?
+            WHERE email = %s OR username = %s
         """, (email_or_username, email_or_username)).fetchone()
 
         conn.close()
